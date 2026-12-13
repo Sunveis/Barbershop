@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="booking.css">
+    <script src="js/header.js"></script>
+    <title>Booking</title>
+</head>
+<body>
+    <header class="mainhead">
+        <div class="logo">
+            <a href="main.html" >
+                <img src="res/logobarb.webp" alt="Логотип" >
+                Barber</a>
+        </div>
+
+		<div class="navigation" >
+            <nav id="navigation">
+                <ul>
+                    <a href="main.html">Главная</a>
+                    <a href="booking.html">Запись</a>
+                </ul>
+		</div>
+		<button class="burger" type="button"  aria-controls="navigation">
+			<span></span><span></span>
+		</button>
+</header>
+<main>
+    <section class="booking_section">
+        <h1>Запись</h1>
+        <form>
+            <div class="form_group">
+                <label for="service">Услуга:</label>
+                <select id="service" name="service" required>
+                    <option value="">Выберите услугу</option>
+                    <option value="classic">Классическая стрижка - 1 800&#8381;</option>
+                    <option value="machine">Стрижка под машинку - 1 200&#8381;</option>
+                    <option value="beard">Моделирование бороды - 1 200&#8381;</option>
+                    <option value="king">Королевское бритьё - 1 600&#8381;</option>
+                    <option value="hairstyle">Укладка - 800&#8381;</option>
+                    <option value="facial_care">Уход за кожей лица - 1 500&#8381;</option>
+                </select>
+            </div>
+            <div class="form_group">
+                <label for="name">Имя:</label>
+                <input type="text" id="name" name="name" required autocomplete="name">
+            </div>
+            <div class="form_group">
+                <label for="phone">Телефон:</label>
+                <input type="tel" id="phone" name="phone" required autocomplete="tel" placeholder="+7 (999) 123-45-67">
+            </div>
+            <div class="form_group_half">
+                <div class="form_half">
+                    <label for="date">Дата:</label>
+                    <input type="date" id="date" name="date" required>
+                </div>
+                <div class="form_half">
+                    <label for="time">Время:</label>
+                    <input type="time" id="time" name="time" required>
+                </div>
+            </div>
+            <div class="form_comment">
+                <label for="comment">Комментарий:</label>
+                <textarea id="comment" name="comment" rows="4"></textarea>
+            </div>
+            <div class="form_checkbox">
+                <label for="consent">
+                    <input type="checkbox" id="consent" name="consent" required>
+                    Согласен на обработку персональных данных
+                </label>
+            </div>
+            <button class="btn" type="submit">Записаться</button>
+        </form>
+    </section>
+</body>
+</html>
