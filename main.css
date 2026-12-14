@@ -1,9 +1,28 @@
 
-*{
-    font-family: "Times New Roman", Times, serif;
+* {
+    font-family: "Segoe UI", "Open Sans", Arial, sans-serif;
+}
+.welcome h1 {
+    font-size: 72px;
+    font-weight: 300;
+    line-height: 1.2;
+}
+
+.logo a {
+    font-weight: 600;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    text-decoration: none;
+}
+
+.services h2 {
+    font-size: 14px;
+    font-weight: 400;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
 }
 .mainhead {
-	position: fixed;
+	position: absolute;
 	top: 0;
 	left: 0;
 	right: 0;
@@ -74,15 +93,17 @@ nav a {
 
 .btn {
     padding: 10px 20px;
-    background-color: black;
+    background-color: gray;
     color: white;
     text-decoration: none;
     transition: background-color 0.3s ease, color 0.3s ease;
 }
 
 .btn:hover {
-    background-color: gray;
+    background-color: black;
+
 }
+
 
 /* service cards */
 .services {
@@ -208,8 +229,40 @@ nav a {
 
 
 @media (max-width: 480px){
-    .logo a{
-        margin: 10px;
+    .logo a { margin: 0; }
+    .navigation { padding: 0; }
+
+    nav {
+        display: none;
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        padding: 16px 20px;
+        background: white;
+        border-bottom: 2px solid gray;
+        border-top: 2px solid gray;
+    }
+    nav.open { display: block; }
+    nav ul { flex-direction: column; gap: 16px; }
+    .burger {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        gap: 8px;
+        width: 44px;
+        height: 44px;
+        padding: 0;
+        border: none;
+        background: none;
+        cursor: pointer;
+    }
+    .burger span {
+        width: 26px;
+        height: 2px;
+        background: black;
+        transition: transform 0.3s;
     }
     .navigation {
         padding-right: 0;

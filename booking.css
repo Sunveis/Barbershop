@@ -1,8 +1,21 @@
-*{
-    font-family: "Times New Roman", Times, serif;
+* {
+    font-family: "Segoe UI", "Open Sans", Arial, sans-serif;
+}
+.logo a {
+    font-weight: 600;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    text-decoration: none;
+}
+
+.services h2 {
+    font-size: 14px;
+    font-weight: 400;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
 }
 .mainhead {
-	position: fixed;
+	position: absolute;
 	top: 0;
 	left: 0;
 	right: 0;
@@ -66,6 +79,7 @@ nav a {
     align-self: flex-start;
     margin-left: 280px  ;
 }
+
 .form_group {
     display: flex;
     flex-direction: column;
@@ -116,7 +130,7 @@ input:focus {
 }
 .form_half input {
     margin-top: 10px;
-    width: 120px;
+    width: 140px;
     border: none;
     border-bottom: 1px solid gray;
 }
@@ -159,9 +173,67 @@ input:focus {
     background-color: black;
 }
 
+
+.booking_section h1 {
+    font-size: 44px;
+    font-weight: 300;
+}
+
+.form_group label,
+.form_half label,
+.form_comment label {
+    font-size: 14px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: Gray;
+}
+
+.form_group select,
+.form_group input,
+.form_half input {
+    font-size: 18px;
+}
+
+.form_checkbox,
+.btn {
+    font-size: 16px;
+}
+
 @media (max-width: 480px){
-    .logo a{
-        margin: 10px;
+    .logo a { margin: 0; }
+    .navigation { padding: 0; }
+
+    nav {
+        display: none;
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        padding: 16px 20px;
+        background: white;
+        border-bottom: 2px solid gray;
+        border-top: 2px solid gray;
+    }
+    nav.open { display: block; }
+    nav ul { flex-direction: column; gap: 16px; }
+    .burger {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        gap: 8px;
+        width: 44px;
+        height: 44px;
+        padding: 0;
+        border: none;
+        background: none;
+        cursor: pointer;
+    }
+    .burger span {
+        width: 26px;
+        height: 2px;
+        background: black;
+        transition: transform 0.3s;
     }
     .navigation {
         padding-right: 0;
@@ -174,11 +246,12 @@ input:focus {
         margin-top: 120px;
         margin-left: 10px;
         margin-right: 10px;
-        align-items: start;
+        align-items: center;
     }
+
     .booking_section h1 {
         align-self: flex-start;
-        margin-left: 0px;
+        margin-left: 16px;
     }
     .form_group select {
         width: 300px;

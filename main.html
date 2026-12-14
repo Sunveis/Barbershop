@@ -4,7 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="main.css">
-    <script src="js/header.js"></script>
+    <script src="js/header.js" defer></script>
+    <script src="js/filter.js" defer></script>
     <title>Main</title>
 </head>
 <body>
@@ -18,9 +19,10 @@
 		<div class="navigation">
             <nav id="navigation">
                 <ul>
-                    <a href="main.html">Главная</a>
-                    <a href="booking.html">Запись</a>
+                    <li><a href="main.html">Главная</a></li>
+                    <li><a href="booking.html">Запись</a></li>
                 </ul>
+            </nav>
 		</div>
 		<button class="burger" type="button"  aria-controls="navigation">
 			<span></span><span></span>
@@ -30,82 +32,82 @@
     <section class="welcome">
         <h1>Стрижка. Борода. Ничего лишнего.</h1>
         <p>Мужской барбершоп в центре города. Запишитесь онлайн за минуту.</p>
-        <a href="booking.html" class="btn">Записаться на стрижку</a>
+        <a href="booking.html" class="btn">Записаться</a>
     </section>
     <section class="services">
         <h2>Услуги</h2>
         <div class="service_container">
             <div class="service_btn">
-                <button class="service active">Все</button>
-                <button class="service">Стрижки</button>
-                <button class="service">Борода</button>
-                <button class="service">Уход</button>
+                <button class="service active" data-filter="all">Все</button>
+                <button class="service" data-filter="haircut">Стрижки</button>
+                <button class="service" data-filter="beard">Борода</button>
+                <button class="service" data-filter="care">Уход</button>
             </div>
             <input type="text" class="search" placeholder="Поиск">
         </div>
 
         <div class="service_cards">
             <!-- классическая стрижка -->
-            <article class="service_card">
+            <article class="service_card" data-category="haircut">
                 <img src="res/service1.webp" alt="Классическая стрижка">
                 <div class="service_info">
                     <h3>Классическая стрижка</h3>
                     <span>1 800&#8381;</span>
                 </div>
                 <p>Стрижка ножницами и машинкой, мытьё головы.</p>
-                <a href="booking.html">Записаться</a>
+                <a href="booking.html?service=classic">Записаться</a>
             </article>
             <!-- стрижка под машинку -->
-            <article class="service_card">
+            <article class="service_card" data-category="haircut">
                 <img src="res/service2.webp" alt="Стрижка под машинку">
                 <div class="service_info">
                     <h3>Стрижка под машинку</h3>
                     <span>1 200&#8381;</span>
                 </div>
                 <p>Одна насадка, чёткие линии и контур.</p>
-                <a href="booking.html">Записаться</a>
+                <a href="booking.html?service=machine">Записаться</a>
             </article>
            
             <!-- моделирование бороды -->
-            <article class="service_card">
+            <article class="service_card" data-category="beard">
                 <img src="res/service3.webp" alt="Моделирование бороды">
                 <div class="service_info">
                     <h3>Моделирование бороды</h3>
                     <span>1 200&#8381;</span>
                 </div>
                 <p>Придание формы, контур, уход маслом.</p>
-                <a href="booking.html">Записаться</a>
+                <a href="booking.html?service=beard">Записаться</a>
             </article>
 
             <!-- Королевское бритьё -->
-            <article class="service_card">
+            <article class="service_card" data-category="beard">
                 <img src="res/service4.webp" alt="Королевское бритьё">
                 <div class="service_info">
                     <h3>Королевское бритьё</h3>
                     <span>1 600&#8381;</span>
                 </div>
                 <p>Горячее полотенце, опасная бритва.</p>
-                <a href="booking.html">Записаться</a>
+                <a href="booking.html?service=king">Записаться</a>
             </article>
             <!-- Укладка -->
-            <article class="service_card">
+            <article class="service_card" data-category="care">
                 <img src="res/service5.webp" alt="Укладка">
                 <div class="service_info">
                     <h3>Укладка</h3>
                     <span>800&#8381;</span>
                 </div>
                 <p>Профессиональная укладка с текстурирующими средствами.</p>
-                <a href="booking.html">Записаться</a>
+                <a href="booking.html?service=hairstyle">Записаться</a>
             </article>
             <!-- Уход за кожей лица -->
-            <article class="service_card">
+            <article class="service_card" data-category="care">
                 <img src="res/service6.webp" alt="Уход за кожей лица">
                 <div class="service_info">
                     <h3>Уход за кожей лица</h3>
                     <span>1 500&#8381;</span>
                 </div>
                 <p>Очищение, маска, увлажнение.</p>
-                <a href="booking.html">Записаться</a>
+                <a href="booking.html?service=facial_care">Записаться</a>
             </article>
         </div>
     </section>
