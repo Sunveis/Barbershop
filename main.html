@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ru">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="main.css">
     <script src="js/header.js" defer></script>
     <script src="js/filter.js" defer></script>
-    <title>Main</title>
+    <title>Barber — барбершоп</title>
 </head>
 <body>
     <header class="mainhead">
@@ -39,77 +39,11 @@
         <div class="service_container">
             <div class="service_btn">
                 <button class="service active" data-filter="all">Все</button>
-                <button class="service" data-filter="haircut">Стрижки</button>
-                <button class="service" data-filter="beard">Борода</button>
-                <button class="service" data-filter="care">Уход</button>
             </div>
             <input type="text" class="search" placeholder="Поиск">
         </div>
 
-        <div class="service_cards">
-            <!-- классическая стрижка -->
-            <article class="service_card" data-category="haircut">
-                <img src="res/service1.webp" alt="Классическая стрижка">
-                <div class="service_info">
-                    <h3>Классическая стрижка</h3>
-                    <span>1 800&#8381;</span>
-                </div>
-                <p>Стрижка ножницами и машинкой, мытьё головы.</p>
-                <a href="booking.html?service=classic">Записаться</a>
-            </article>
-            <!-- стрижка под машинку -->
-            <article class="service_card" data-category="haircut">
-                <img src="res/service2.webp" alt="Стрижка под машинку">
-                <div class="service_info">
-                    <h3>Стрижка под машинку</h3>
-                    <span>1 200&#8381;</span>
-                </div>
-                <p>Одна насадка, чёткие линии и контур.</p>
-                <a href="booking.html?service=machine">Записаться</a>
-            </article>
-           
-            <!-- моделирование бороды -->
-            <article class="service_card" data-category="beard">
-                <img src="res/service3.webp" alt="Моделирование бороды">
-                <div class="service_info">
-                    <h3>Моделирование бороды</h3>
-                    <span>1 200&#8381;</span>
-                </div>
-                <p>Придание формы, контур, уход маслом.</p>
-                <a href="booking.html?service=beard">Записаться</a>
-            </article>
-
-            <!-- Королевское бритьё -->
-            <article class="service_card" data-category="beard">
-                <img src="res/service4.webp" alt="Королевское бритьё">
-                <div class="service_info">
-                    <h3>Королевское бритьё</h3>
-                    <span>1 600&#8381;</span>
-                </div>
-                <p>Горячее полотенце, опасная бритва.</p>
-                <a href="booking.html?service=king">Записаться</a>
-            </article>
-            <!-- Укладка -->
-            <article class="service_card" data-category="care">
-                <img src="res/service5.webp" alt="Укладка">
-                <div class="service_info">
-                    <h3>Укладка</h3>
-                    <span>800&#8381;</span>
-                </div>
-                <p>Профессиональная укладка с текстурирующими средствами.</p>
-                <a href="booking.html?service=hairstyle">Записаться</a>
-            </article>
-            <!-- Уход за кожей лица -->
-            <article class="service_card" data-category="care">
-                <img src="res/service6.webp" alt="Уход за кожей лица">
-                <div class="service_info">
-                    <h3>Уход за кожей лица</h3>
-                    <span>1 500&#8381;</span>
-                </div>
-                <p>Очищение, маска, увлажнение.</p>
-                <a href="booking.html?service=facial_care">Записаться</a>
-            </article>
-        </div>
+        <div class="service_cards" id="serviceCards"></div>
     </section>
 
     <section class="Why_are_we">
@@ -129,11 +63,12 @@
             </div>
         </div>
     </section>
+</main>
     <footer class="footer">
         <div class="footer_info">
             <p>г. Краснодар, ул. Красная,176</p>
             <a href="tel:+88005553535">+8 800 555 35-35</a>
-            <p>Ежедневно, 10:00–21:00</p>
+            <p>Ежедневно, 10:00–21:00<br><a href="/admin-login">Вход для администратора</a></p>
         </div>
     </footer>
 </body>

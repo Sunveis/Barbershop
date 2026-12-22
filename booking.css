@@ -199,6 +199,46 @@ input:focus {
     font-size: 16px;
 }
 
+@media (max-width: 960px){
+    .logo a { margin: 0 0 0 20px; }
+    .navigation { padding-right: 0; }
+    nav {
+        display: none;
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        padding: 16px 20px;
+        background: white;
+        border-bottom: 2px solid gray;
+        border-top: 2px solid gray;
+    }
+    nav.open { display: block; }
+    nav ul { flex-direction: column; gap: 16px; }
+    .burger {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        gap: 8px;
+        width: 44px;
+        height: 44px;
+        margin-right: 10px;
+        padding: 0;
+        border: none;
+        background: none;
+        cursor: pointer;
+    }
+    .burger span {
+        width: 26px;
+        height: 2px;
+        background: black;
+        transition: transform 0.3s;
+    }
+    .booking_section { margin: 140px 20px 40px; }
+    .booking_section h1 { align-self: center; width: min(400px, 100%); margin-left: 0; }
+}
+
 @media (max-width: 480px){
     .logo a { margin: 0; }
     .navigation { padding: 0; }
@@ -270,4 +310,44 @@ input:focus {
         width: 300px;
     }
 
+}
+
+/* ошибки полей и уведомления */
+.field_error {
+    margin-top: 6px;
+    font-size: 13px;
+    color: #c62828;
+}
+.field_error:empty { display: none; }
+input.invalid,
+select.invalid { border-bottom: 1px solid #c62828; }
+textarea.invalid { border-color: #c62828; }
+
+.toast_box {
+    position: fixed;
+    top: 16px;
+    right: 16px;
+    z-index: 1000;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+.toast {
+    max-width: 340px;
+    padding: 14px 20px;
+    border-radius: 8px;
+    background: #14100E;
+    color: white;
+    font-size: 15px;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+    animation: toast-in 0.25s ease;
+}
+.toast.error { background: #c62828; }
+@keyframes toast-in {
+    from { opacity: 0; transform: translateY(-8px); }
+    to { opacity: 1; transform: none; }
+}
+@media (max-width: 480px) {
+    .toast_box { left: 16px; right: 16px; }
+    .toast { max-width: none; }
 }

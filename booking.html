@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ru">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="booking.css">
     <script src="js/header.js" defer></script>
     <script src="js/booking.js" defer></script>
-    <title>Booking</title>
+    <title>Запись — Barber</title>
 </head>
 <body>
     <header class="mainhead">
@@ -31,26 +31,20 @@
 <main>
     <section class="booking_section">
         <h1>Запись</h1>
-        <form>
+        <form id="bookingForm" novalidate>
             <div class="form_group">
                 <label for="service">Услуга:</label>
                 <select id="service" name="service" required>
-                    <option value="">Выберите услугу</option>
-                    <option value="classic">Классическая стрижка - 1 800&#8381;</option>
-                    <option value="machine">Стрижка под машинку - 1 200&#8381;</option>
-                    <option value="beard">Моделирование бороды - 1 200&#8381;</option>
-                    <option value="king">Королевское бритьё - 1 600&#8381;</option>
-                    <option value="hairstyle">Укладка - 800&#8381;</option>
-                    <option value="facial_care">Уход за кожей лица - 1 500&#8381;</option>
+                    <option value="">Загрузка услуг...</option>
                 </select>
             </div>
             <div class="form_group">
                 <label for="name">Имя:</label>
-                <input type="text" id="name" name="name" required autocomplete="name">
+                <input type="text" id="name" name="name" required autocomplete="name" maxlength="100">
             </div>
             <div class="form_group">
                 <label for="phone">Телефон:</label>
-                <input type="tel" id="phone" name="phone" required autocomplete="tel" placeholder="+7 (999) 123-45-67">
+                <input type="tel" id="phone" name="phone" required autocomplete="tel" inputmode="tel" maxlength="20" placeholder="+7 (999) 123-45-67">
             </div>
             <div class="form_group_half">
                 <div class="form_half">
@@ -64,7 +58,7 @@
             </div>
             <div class="form_comment">
                 <label for="comment">Комментарий:</label>
-                <textarea id="comment" name="comment" rows="4"></textarea>
+                <textarea id="comment" name="comment" rows="4" maxlength="500"></textarea>
             </div>
             <div class="form_checkbox">
                 <label for="consent">
@@ -75,5 +69,6 @@
             <button class="btn" type="submit">Записаться</button>
         </form>
     </section>
+</main>
 </body>
 </html>

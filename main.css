@@ -154,12 +154,110 @@ nav a {
     grid-template-columns: repeat(3, 1fr);
     gap: 55px 38px;
     margin-top: 50px;
+
+    
+    
 }
+
+/*эксперимент  */
+.service_cards article{
+    border-radius: 20px;
+    background-color: gray;
+}
+
+.service_cards article { 
+  --filter-glass3d: blur(32px) brightness(0.85) saturate(2.5); 
+  --color-glass3d: transparent; 
+  --noise-glass3d: url("https://www.transparenttextures.com/patterns/egg-shell.png"); 
+
+  position: relative; 
+  z-index: 4; 
+  box-shadow:  
+    0 0 0.75px hsl(205 20% 10% / 0.2), 
+    0.7px 0.8px 1.2px -0.4px hsl(205 20% 10% / 0.1), 
+    1.3px 1.5px 2.2px -0.8px hsl(205 20% 10% / 0.1), 
+    2.3px 2.6px 3.9px -1.2px hsl(205 20% 10% / 0.1), 
+    3.9px 4.4px 6.6px -1.7px hsl(205 20% 10% / 0.1), 
+    6.5px 7.2px 10.9px -2.1px hsl(205 20% 10% / 0.1), 
+    8px 9px 14px -2.5px hsl(205 20% 10% / 0.2); 
+}
+
+.service_cards article::before { 
+  content: ""; 
+  position: absolute; 
+  inset: 0; 
+  pointer-events: none; 
+  border-radius: inherit; 
+  overflow: hidden; 
+  z-index: 3; 
+  
+  -webkit-backdrop-filter: var(--filter-glass3d); 
+  backdrop-filter: var(--filter-glass3d); 
+  background-color: var(--color-glass3d); 
+  background-image: var(--noise-glass3d); 
+  background-size: 100px; 
+  background-repeat: repeat; 
+}
+
+
+
+.service_cards article > * { 
+  position: relative; 
+  z-index: 6; 
+}
+/* 
+.service_cards article img{ 
+  --filter-glass3d: blur(32px) brightness(0.85) saturate(2.5); 
+  --color-glass3d: transparent; 
+  --noise-glass3d: url("https://www.transparenttextures.com/patterns/egg-shell.png"); 
+
+  position: relative; 
+  z-index: 4; 
+  box-shadow:  
+    0 0 0.75px hsl(205 20% 10% / 0.2), 
+    0.7px 0.8px 1.2px -0.4px hsl(205 20% 10% / 0.1), 
+    1.3px 1.5px 2.2px -0.8px hsl(205 20% 10% / 0.1), 
+    2.3px 2.6px 3.9px -1.2px hsl(205 20% 10% / 0.1), 
+    3.9px 4.4px 6.6px -1.7px hsl(205 20% 10% / 0.1), 
+    6.5px 7.2px 10.9px -2.1px hsl(205 20% 10% / 0.1), 
+    8px 9px 14px -2.5px hsl(205 20% 10% / 0.2); 
+}
+
+.service_cards article img::before { 
+  content: ""; 
+  position: absolute; 
+  inset: 0; 
+  pointer-events: none; 
+  border-radius: inherit; 
+  overflow: hidden; 
+  z-index: 3; 
+  
+  -webkit-backdrop-filter: var(--filter-glass3d); 
+  backdrop-filter: var(--filter-glass3d); 
+  background-color: var(--color-glass3d); 
+  background-image: var(--noise-glass3d); 
+  background-size: 100px; 
+  background-repeat: repeat; 
+}
+
+
+
+.service_cards article img > * { 
+  position: relative; 
+  z-index: 6; 
+} */
+
+
+
+
+/*  */
 .service_card {
     display: flex;
     flex-direction: column;
 }
 .service_card img {
+    border-top-left-radius: 20px;
+    border-top-right-radius: 20px;
     display: block;
     width: 100%;
     aspect-ratio: 4 / 3;
@@ -172,17 +270,21 @@ nav a {
     margin-top: 20px;
 }
 .service_info h3 {
+    padding-left:10px ;
     margin: 0;
     font-size: 20px;
 }
 .service_info span {
+    padding-right: 10px;
     white-space: nowrap;
 }
 .service_card p {
+    padding-left:10px;
     margin: 12px 0 30px;
 }
 .service_card a {
-    padding-bottom: 4px;
+    padding-left:10px ;
+    padding-bottom: 15px;
     width: fit-content;
     border-bottom: 2px solid black;
     color: black;
@@ -227,6 +329,48 @@ nav a {
     border-bottom: 2px solid gray;
 }
 
+
+@media (max-width: 960px){
+    .logo a { margin: 0 0 0 20px; }
+    .navigation { padding-right: 0; }
+    nav {
+        display: none;
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        padding: 16px 20px;
+        background: white;
+        border-bottom: 2px solid gray;
+        border-top: 2px solid gray;
+    }
+    nav.open { display: block; }
+    nav ul { flex-direction: column; gap: 16px; }
+    .burger {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        gap: 8px;
+        width: 44px;
+        height: 44px;
+        margin-right: 10px;
+        padding: 0;
+        border: none;
+        background: none;
+        cursor: pointer;
+    }
+    .burger span {
+        width: 26px;
+        height: 2px;
+        background: black;
+        transition: transform 0.3s;
+    }
+    .welcome { margin: 160px 40px 80px; }
+    .services, .Why_are_we { margin-left: 40px; margin-right: 40px; }
+    .service_cards { grid-template-columns: repeat(2, 1fr); gap: 30px 24px; }
+    .footer_info { margin-left: 40px; margin-right: 40px; }
+}
 
 @media (max-width: 480px){
     .logo a { margin: 0; }
