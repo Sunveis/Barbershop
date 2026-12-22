@@ -1,11 +1,75 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ru">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Main</title>
+    <link rel="stylesheet" href="main.css">
+    <script src="js/header.js" defer></script>
+    <script src="js/filter.js" defer></script>
+    <title>Barber — барбершоп</title>
 </head>
 <body>
-    
+    <header class="mainhead">
+        <div class="logo">
+            <a href="main.html" >
+                <img src="res/logobarb.webp" alt="Логотип" >
+                Barber</a>
+        </div>
+
+		<div class="navigation">
+            <nav id="navigation">
+                <ul>
+                    <li><a href="main.html">Главная</a></li>
+                    <li><a href="booking.html">Запись</a></li>
+                </ul>
+            </nav>
+		</div>
+		<button class="burger" type="button"  aria-controls="navigation">
+			<span></span><span></span>
+		</button>
+</header>
+<main>
+    <section class="welcome">
+        <h1>Стрижка. Борода. Ничего лишнего.</h1>
+        <p>Мужской барбершоп в центре города. Запишитесь онлайн за минуту.</p>
+        <a href="booking.html" class="btn">Записаться</a>
+    </section>
+    <section class="services">
+        <h2>Услуги</h2>
+        <div class="service_container">
+            <div class="service_btn">
+                <button class="service active" data-filter="all">Все</button>
+            </div>
+            <input type="text" class="search" placeholder="Поиск">
+        </div>
+
+        <div class="service_cards" id="serviceCards"></div>
+    </section>
+
+    <section class="Why_are_we">
+        <h2>ПОЧЕМУ МЫ</h2>
+        <div class="why_are_we_container">
+            <div class="Why_are_we_card">
+                <h3>Опыт</h3>
+                <p>Мастера с практикой от 5 лет.</p>
+            </div>
+            <div class="Why_are_we_card">
+                <h3>Стерильность</h3>
+                <p>Инструмент обрабатывается после каждого клиента.</p>
+            </div>
+            <div class="Why_are_we_card">
+                <h3>Без спешки</h3>
+                <p>Время на каждого гостя без очередей.</p>
+            </div>
+        </div>
+    </section>
+</main>
+    <footer class="footer">
+        <div class="footer_info">
+            <p>г. Краснодар, ул. Красная,176</p>
+            <a href="tel:+88005553535">+8 800 555 35-35</a>
+            <p>Ежедневно, 10:00–21:00<br><a href="/admin-login">Вход для администратора</a></p>
+        </div>
+    </footer>
 </body>
 </html>

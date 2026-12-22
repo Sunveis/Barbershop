@@ -82,3 +82,10 @@ Network Trash Folder/
 .DS_Store?
 .Spotlight-V100
 .Trashes
+
+### Python / проект ###
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.db

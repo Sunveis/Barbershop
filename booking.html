@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="booking.css">
+    <script src="js/header.js" defer></script>
+    <script src="js/booking.js" defer></script>
+    <title>Запись — Barber</title>
+</head>
+<body>
+    <header class="mainhead">
+        <div class="logo">
+            <a href="main.html" >
+                <img src="res/logobarb.webp" alt="Логотип" >
+                Barber</a>
+        </div>
+
+		<div class="navigation" >
+            <nav id="navigation">
+                <ul>
+                    <li><a href="main.html">Главная</a></li>
+                    <li><a href="booking.html">Запись</a></li>
+                </ul>
+            </nav>
+		</div>
+		<button class="burger" type="button"  aria-controls="navigation">
+			<span></span><span></span>
+		</button>
+</header>
+<main>
+    <section class="booking_section">
+        <h1>Запись</h1>
+        <form id="bookingForm" novalidate>
+            <div class="form_group">
+                <label for="service">Услуга:</label>
+                <select id="service" name="service" required>
+                    <option value="">Загрузка услуг...</option>
+                </select>
+            </div>
+            <div class="form_group">
+                <label for="name">Имя:</label>
+                <input type="text" id="name" name="name" required autocomplete="name" maxlength="100">
+            </div>
+            <div class="form_group">
+                <label for="phone">Телефон:</label>
+                <input type="tel" id="phone" name="phone" required autocomplete="tel" inputmode="tel" maxlength="20" placeholder="+7 (999) 123-45-67">
+            </div>
+            <div class="form_group_half">
+                <div class="form_half">
+                    <label for="date">Дата:</label>
+                    <input type="date" id="date" name="date" required>
+                </div>
+                <div class="form_half">
+                    <label for="time">Время:</label>
+                    <input type="time" id="time" name="time" required>
+                </div>
+            </div>
+            <div class="form_comment">
+                <label for="comment">Комментарий:</label>
+                <textarea id="comment" name="comment" rows="4" maxlength="500"></textarea>
+            </div>
+            <div class="form_checkbox">
+                <label for="consent">
+                    <input type="checkbox" id="consent" name="consent" required>
+                    Согласен на обработку персональных данных
+                </label>
+            </div>
+            <button class="btn" type="submit">Записаться</button>
+        </form>
+    </section>
+</main>
+</body>
+</html>

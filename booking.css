@@ -1,0 +1,353 @@
+* {
+    font-family: "Segoe UI", "Open Sans", Arial, sans-serif;
+}
+.logo a {
+    font-weight: 600;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    text-decoration: none;
+}
+
+.services h2 {
+    font-size: 14px;
+    font-weight: 400;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+}
+.mainhead {
+	position: absolute;
+	top: 0;
+	left: 0;
+	right: 0;
+	box-sizing: border-box;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	padding: 10px;
+	background-color: white;
+    border-bottom: 2px solid #ccc;
+}
+
+.logo a {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	color: black;
+    margin-left: 200px;
+    padding-top: 10px;
+    padding-bottom: 10px;
+}
+.logo img {
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    width: 50px;
+    height: 50px;
+    border: 2px solid gray;
+    border-radius: 50%;
+}
+
+nav ul {
+	display: flex;
+	gap: 25px;
+	padding: 0;
+	margin: 0;
+	list-style: none;
+}
+
+nav a {
+	color: black;
+	text-decoration: none;
+}
+.navigation{
+    padding-right: 100px;
+}
+.burger {
+    display: none;
+}
+
+/* main */
+.booking_section {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    margin-top: 200px;
+    margin-left: 400px;
+    margin-right: 400px;
+    align-items: center;
+}
+.booking_section h1 {
+    align-self: flex-start;
+    margin-left: 280px  ;
+}
+
+.form_group {
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 20px;
+}
+
+.form_group label {
+    font-size: 20px;
+}
+
+.form_group select {
+    margin-top: 20px;
+    font-size: 16px;
+    padding: 0 0 10px;
+    border: none;
+    width: 400px;
+    border-bottom: 1px solid gray;
+    background: none;
+    cursor: pointer;
+}
+.form_group select:focus {
+    outline: none;
+}
+
+.form_group input {
+    margin-top: 20px;
+    font-size: 16px;
+    border: none;
+    width: 400px;
+    border-bottom: 1px solid gray;
+    background: none;
+}
+input:focus {
+    outline: none;
+}
+.form_group_half {
+    display: grid;
+    grid-template-columns: repeat(2, 160px);  
+     
+}
+.form_half {
+    
+    display: flex;
+    flex-direction: column;
+}
+.form_half label {
+    font-size: 20px;
+}
+.form_half input {
+    margin-top: 10px;
+    width: 140px;
+    border: none;
+    border-bottom: 1px solid gray;
+}
+
+.form_comment {
+    display: flex;
+    flex-direction: column;
+    margin-top: 20px;
+    margin-bottom: 20px;
+}
+.form_comment label {
+    font-size: 20px;
+}
+.form_comment textarea {
+    margin-top: 10px;
+    width: 400px;
+    height: 100px;
+    border: 1px solid gray;
+}
+.form_comment textarea:focus {
+    outline: none;
+}
+.form_checkbox {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+.btn{
+    width: 400px;
+    height: 40px;
+    background-color: gray;
+    color: white;
+    border: none;
+    cursor: pointer;
+    transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+.btn:hover {
+    background-color: black;
+}
+
+
+.booking_section h1 {
+    font-size: 44px;
+    font-weight: 300;
+}
+
+.form_group label,
+.form_half label,
+.form_comment label {
+    font-size: 14px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: Gray;
+}
+
+.form_group select,
+.form_group input,
+.form_half input {
+    font-size: 18px;
+}
+
+.form_checkbox,
+.btn {
+    font-size: 16px;
+}
+
+@media (max-width: 960px){
+    .logo a { margin: 0 0 0 20px; }
+    .navigation { padding-right: 0; }
+    nav {
+        display: none;
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        padding: 16px 20px;
+        background: white;
+        border-bottom: 2px solid gray;
+        border-top: 2px solid gray;
+    }
+    nav.open { display: block; }
+    nav ul { flex-direction: column; gap: 16px; }
+    .burger {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        gap: 8px;
+        width: 44px;
+        height: 44px;
+        margin-right: 10px;
+        padding: 0;
+        border: none;
+        background: none;
+        cursor: pointer;
+    }
+    .burger span {
+        width: 26px;
+        height: 2px;
+        background: black;
+        transition: transform 0.3s;
+    }
+    .booking_section { margin: 140px 20px 40px; }
+    .booking_section h1 { align-self: center; width: min(400px, 100%); margin-left: 0; }
+}
+
+@media (max-width: 480px){
+    .logo a { margin: 0; }
+    .navigation { padding: 0; }
+
+    nav {
+        display: none;
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        padding: 16px 20px;
+        background: white;
+        border-bottom: 2px solid gray;
+        border-top: 2px solid gray;
+    }
+    nav.open { display: block; }
+    nav ul { flex-direction: column; gap: 16px; }
+    .burger {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        gap: 8px;
+        width: 44px;
+        height: 44px;
+        padding: 0;
+        border: none;
+        background: none;
+        cursor: pointer;
+    }
+    .burger span {
+        width: 26px;
+        height: 2px;
+        background: black;
+        transition: transform 0.3s;
+    }
+    .navigation {
+        padding-right: 0;
+    }
+    nav ul {
+        flex-direction: column;
+        gap: 10px;
+    }
+    .booking_section{
+        margin-top: 120px;
+        margin-left: 10px;
+        margin-right: 10px;
+        align-items: center;
+    }
+
+    .booking_section h1 {
+        align-self: flex-start;
+        margin-left: 16px;
+    }
+    .form_group select {
+        width: 300px;
+    }
+    .form_group input {
+        width: 300px;
+    }
+    .form_comment textarea {
+        width: 300px;
+    }
+    .form_checkbox {
+        font-size: 14px;
+        width: 300px;
+    }
+    .btn {
+        width: 300px;
+    }
+
+}
+
+/* ошибки полей и уведомления */
+.field_error {
+    margin-top: 6px;
+    font-size: 13px;
+    color: #c62828;
+}
+.field_error:empty { display: none; }
+input.invalid,
+select.invalid { border-bottom: 1px solid #c62828; }
+textarea.invalid { border-color: #c62828; }
+
+.toast_box {
+    position: fixed;
+    top: 16px;
+    right: 16px;
+    z-index: 1000;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+.toast {
+    max-width: 340px;
+    padding: 14px 20px;
+    border-radius: 8px;
+    background: #14100E;
+    color: white;
+    font-size: 15px;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+    animation: toast-in 0.25s ease;
+}
+.toast.error { background: #c62828; }
+@keyframes toast-in {
+    from { opacity: 0; transform: translateY(-8px); }
+    to { opacity: 1; transform: none; }
+}
+@media (max-width: 480px) {
+    .toast_box { left: 16px; right: 16px; }
+    .toast { max-width: none; }
+}

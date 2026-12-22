@@ -1,0 +1,155 @@
+* {
+	box-sizing: border-box;
+}
+
+body {
+	margin: 0;
+	background-color: white;
+	color: #14100E;
+	font-family: "Segoe UI", system-ui, sans-serif;
+	font-size: 16px;
+	line-height: 1.5;
+}
+
+.container {
+	max-width: 1188px;
+	margin: 0 auto;
+	padding: 0 20px 40px;
+}
+
+button,
+select {
+	font: inherit;
+	color: inherit;
+	background: none;
+	border: none;
+	cursor: pointer;
+}
+
+button {
+	padding: 0;
+}
+
+/* Шапка */
+.mainhead {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	padding: 14px 0 34px;
+}
+
+.mainhead h1 {
+	margin: 0;
+	font-size: 36px;
+	font-weight: 300;
+}
+
+.logout {
+	color: #6b6b6b;
+}
+
+.logout:hover {
+	color: #14100E;
+}
+
+/* Фильтры */
+.filters {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px 28px;
+	padding-bottom: 28px;
+	border-bottom: 1px solid #e6e6e6;
+}
+
+.filters button {
+	padding-bottom: 3px;
+	color: #6b6b6b;
+	border-bottom: 1px solid transparent;
+}
+
+.filters button:hover {
+	color: #14100E;
+}
+
+.filters button.active {
+	color: #14100E;
+	border-bottom-color: #14100E;
+}
+
+/* Заявка */
+.request {
+	display: flex;
+	justify-content: space-between;
+	align-items: flex-start;
+	gap: 20px;
+	padding: 23px 0 18px;
+	border-bottom: 1px solid #e6e6e6;
+}
+
+.request[hidden] {
+	display: none;
+}
+
+.request_info {
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+
+.request_info p {
+	margin: 0 0 4px;
+}
+
+.request_info a {
+	color: inherit;
+}
+
+.request_info .comment {
+	margin-top: 8px;
+}
+
+.request_info .created {
+	margin: 8px 0 0;
+	color: #9a9a9a;
+	font-size: 13px;
+}
+
+.muted {
+	color: #6b6b6b;
+}
+
+.request_actions {
+	display: flex;
+	align-items: center;
+	gap: 18px;
+}
+
+.request_actions select {
+	width: 135px;
+	padding: 6px 0;
+	border-bottom: 1px solid #d6d6d6;
+}
+
+.delete {
+	color: #c62828;
+}
+
+.delete:hover {
+	text-decoration: underline;
+}
+
+.empty {
+	margin-top: 24px;
+}
+
+button:focus-visible,
+select:focus-visible,
+a:focus-visible {
+	outline: 2px solid #14100E;
+	outline-offset: 3px;
+}
+
+@media (max-width: 600px) {
+	.request {
+		flex-direction: column;
+	}
+}
