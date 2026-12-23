@@ -14,6 +14,11 @@
         </header>
 
         <main>
+            <nav class="views" aria-label="Вид">
+                <button type="button" class="active" data-view="timeline" aria-pressed="true">График</button>
+                <button type="button" data-view="list" aria-pressed="false">Список</button>
+            </nav>
+
             <nav class="filters" aria-label="Фильтр по статусу">
                 <button type="button" class="active" data-filter="all">Все</button>
                 <button type="button" data-filter="new">Новая</button>
@@ -22,13 +27,54 @@
                 <button type="button" data-filter="canceled">Отменена</button>
             </nav>
 
-            <section class="requests">
+            <section class="schedule">
+                <div class="day_nav">
+                    <button type="button" class="arrow" data-shift="-1" aria-label="Предыдущий день">‹</button>
+                    <input type="date" class="day_input" aria-label="День">
+                    <button type="button" class="arrow" data-shift="1" aria-label="Следующий день">›</button>
+                    <button type="button" class="today">Сегодня</button>
+                </div>
+                <div class="week"></div>
+                <h2 class="day_title"></h2>
+                <div class="timeline"></div>
             </section>
 
-            <p class="empty muted" hidden>Заявок с таким статусом нет</p>
+            <section class="requests" hidden></section>
+
+            <p class="empty muted" hidden></p>
         </main>
     </div>
 
+    <dialog class="edit_dialog" aria-labelledby="editTitle">
+        <form id="editForm" novalidate>
+            <div class="edit_head">
+                <h2 id="editTitle">Заявка</h2>
+                <button type="button" class="close" aria-label="Закрыть">×</button>
+            </div>
+            <p class="created muted"></p>
+            <label>Услуга <select name="service"></select></label>
+            <div class="row">
+                <label>Дата <input type="date" name="date"></label>
+                <label>Время <select name="time"></select></label>
+            </div>
+            <label>Статус <select name="status"></select></label>
+            <label>Имя <input type="text" name="client" maxlength="100"></label>
+            <div>
+                <span class="caption">Телефон</span>
+                <div class="phone_field"></div>
+                <a class="call muted">Позвонить</a>
+            </div>
+            <label>Комментарий <textarea name="comment" rows="3" maxlength="500"></textarea></label>
+            <p class="form_error" role="alert"></p>
+            <div class="edit_actions">
+                <button type="submit" class="save">Сохранить</button>
+                <button type="button" class="cancel">Отмена</button>
+                <button type="button" class="delete">Удалить</button>
+            </div>
+        </form>
+    </dialog>
+
+    <script src="../js/phone.js" defer></script>
     <script src="../js/admin.js" defer></script>
 </body>
 </html>

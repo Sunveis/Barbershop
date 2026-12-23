@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="booking.css">
     <script src="js/header.js" defer></script>
+    <script src="js/phone.js" defer></script>
     <script src="js/booking.js" defer></script>
     <title>Запись — Barber</title>
 </head>
@@ -32,43 +33,63 @@
     <section class="booking_section">
         <h1>Запись</h1>
         <form id="bookingForm" novalidate>
+            <p class="form_note"><span class="req">*</span> — обязательные поля</p>
             <div class="form_group">
-                <label for="service">Услуга:</label>
+                <label for="service">Услуга <span class="req">*</span></label>
                 <select id="service" name="service" required>
                     <option value="">Загрузка услуг...</option>
                 </select>
+                <small class="field_error" id="error-service" role="alert"></small>
             </div>
             <div class="form_group">
-                <label for="name">Имя:</label>
+                <label for="name">Имя <span class="req">*</span></label>
                 <input type="text" id="name" name="name" required autocomplete="name" maxlength="100">
+                <small class="field_error" id="error-name" role="alert"></small>
             </div>
             <div class="form_group">
-                <label for="phone">Телефон:</label>
-                <input type="tel" id="phone" name="phone" required autocomplete="tel" inputmode="tel" maxlength="20" placeholder="+7 (999) 123-45-67">
+                <span class="field_label" id="phoneLabel">Телефон <span class="req">*</span></span>
+                <div class="phone_field" id="phoneField" role="group" aria-labelledby="phoneLabel"></div>
+                <small class="field_error" id="error-phone" role="alert"></small>
             </div>
-            <div class="form_group_half">
-                <div class="form_half">
-                    <label for="date">Дата:</label>
-                    <input type="date" id="date" name="date" required>
-                </div>
-                <div class="form_half">
-                    <label for="time">Время:</label>
-                    <input type="time" id="time" name="time" required>
-                </div>
+            <div class="form_group">
+                <label for="date">Дата <span class="req">*</span></label>
+                <input type="date" id="date" name="date" required>
+                <small class="field_error" id="error-date" role="alert"></small>
+            </div>
+            <div class="form_group">
+                <span class="field_label" id="timeLabel">Свободное время <span class="req">*</span></span>
+                <p class="slots_hint" id="slotsHint" role="status">Выберите услугу и дату</p>
+                <div class="slots" id="slots" role="radiogroup" aria-labelledby="timeLabel"></div>
+                <small class="field_error" id="error-time" role="alert"></small>
             </div>
             <div class="form_comment">
-                <label for="comment">Комментарий:</label>
+                <label for="comment">Комментарий <span class="optional">(необязательно)</span></label>
                 <textarea id="comment" name="comment" rows="4" maxlength="500"></textarea>
+                <small class="counter" id="commentCounter">0 / 500</small>
+                <small class="field_error" id="error-comment" role="alert"></small>
             </div>
-            <div class="form_checkbox">
-                <label for="consent">
+            <div class="form_consent">
+                <label class="form_checkbox" for="consent">
                     <input type="checkbox" id="consent" name="consent" required>
-                    Согласен на обработку персональных данных
+                    <span>Согласен на обработку персональных данных&nbsp;<span class="req">*</span></span>
                 </label>
+                <small class="field_error" id="error-consent" role="alert"></small>
             </div>
             <button class="btn" type="submit">Записаться</button>
         </form>
     </section>
 </main>
+<dialog class="success_dialog" id="successDialog" aria-labelledby="successTitle">
+    <div class="success_content">
+        <div class="success_mark" aria-hidden="true">✓</div>
+        <h2 id="successTitle">Заявка принята</h2>
+        <p class="success_when" id="successWhen"></p>
+        <dl id="successDetails"></dl>
+        <p class="success_note">Ждём вас по адресу: г. Краснодар, ул. Красная, 176.<br>
+            Чтобы изменить или отменить запись, позвоните: <a href="tel:88005553535">8 800 555-35-35</a></p>
+        <a class="btn" href="main.html">На главную</a>
+        <button type="button" class="link_button" id="successClose">Записаться ещё раз</button>
+    </div>
+</dialog>
 </body>
-</html>
+</html>

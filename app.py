@@ -3,7 +3,9 @@ import os
 import re
 import sqlite3
 import sys
-from datetime import datetime
+import threading
+import unicodedata
+from datetime import date, datetime, timedelta
 from decimal import Decimal
 from functools import wraps
 from pathlib import Path, PurePosixPath
@@ -38,9 +40,43 @@ PUBLIC_FILES = {
 }
 PUBLIC_DIRS = {"res", "js"}
 
-# --- Правила валидации заявки (те же правила проверяются в js/booking.js) ---
-PHONE_RE = re.compile(r"^\+?[\d\s\-()]{10,20}$")
-NAME_RE = re.compile(r"^[^\W\d_](?:[^\W\d_]|[ .'’-]){1,99}$")
+# --- Расписание (часы работы те же, что в подвале главной страницы) ---
+OPEN_HOUR, CLOSE_HOUR = 10, 21
+SLOT_STEP = 30          # шаг начала записи, минуты
+BOOKING_DAYS = 60       # на сколько дней вперёд можно записаться
+DURATIONS = {           # длительность услуг из тестовых данных, минуты
+    "Классическая стрижка": 60, "Стрижка под машинку": 30, "Моделирование бороды": 30,
+    "Королевское бритьё": 45, "Укладка": 30, "Уход за кожей лица": 60,
+}
+# Проверка занятости и запись в БД выполняются под замком,
+# чтобы два одновременных запроса не заняли одно и то же время.
+booking_lock = threading.Lock()
+
+# --- Правила валидации заявки (те же правила проверяются в js/booking.js и js/phone.js) ---
+# Длины равны размерам полей в database.sql
+NAME_MAX, COMMENT_MAX = 100, 500
+NAME_RE = re.compile(r"^[^\W\d_]+(?:(?:[ '’\-]|\. ?)[^\W\d_]+)*\.?$")
+# Код страны -> цифры после него. Все телефоны хранятся в БД как +<код страны><номер>
+PHONE_FORMATS = {
+    "7": r"[3-9]\d{9}", "375": r"\d{9}", "374": r"\d{8}", "994": r"\d{9}",
+    "995": r"\d{9}", "996": r"\d{9}", "992": r"\d{9}", "998": r"\d{9}",
+}
+
+
+def normalize_phone(raw):
+    """'8 (999) 123-45-67' -> '+79991234567'. None, если номер неверный."""
+    value = re.sub(r"[\s()\-]", "", str(raw))
+    if re.fullmatch(r"8[0-9]{10}", value):
+        value = "+7" + value[1:]
+    for code, rest in PHONE_FORMATS.items():
+        if re.fullmatch(r"\+" + code + rest, value, re.ASCII):
+            return value
+    return None
+
+
+def db_length(value):
+    """Длина так, как её считают NVARCHAR и maxlength в браузере (эмодзи = 2)."""
+    return len(value.encode("utf-16-le", "surrogatepass")) // 2
 
 
 # ---------------------------------------------------------------- база данных
@@ -107,6 +143,7 @@ def init_sqlite():
         Description TEXT,
         Price NUMERIC NOT NULL CHECK (Price >= 0),
         ImageURL TEXT,
+        DurationMinutes INTEGER NOT NULL DEFAULT 60 CHECK (DurationMinutes > 0),
         FOREIGN KEY (CategoryID) REFERENCES Categories(CategoryID)
     );
     CREATE TABLE IF NOT EXISTS Statuses (
@@ -119,7 +156,8 @@ def init_sqlite():
         ServiceID INTEGER NOT NULL,
         StatusID INTEGER NOT NULL DEFAULT 1,
         ClientName TEXT NOT NULL,
-        ClientPhone TEXT NOT NULL,
+        ClientPhone TEXT NOT NULL CHECK (ClientPhone GLOB '+[1-9]*'
+            AND substr(ClientPhone, 2) NOT GLOB '*[^0-9]*' AND length(ClientPhone) BETWEEN 11 AND 16),
         OrderDate TEXT NOT NULL,
         Comment TEXT,
         CreatedAt TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -127,6 +165,16 @@ def init_sqlite():
         FOREIGN KEY (StatusID) REFERENCES Statuses(StatusID)
     );
     """)
+    # База, созданная предыдущей версией: добавляем длительность и приводим телефоны к одному виду
+    columns = [row[1] for row in conn.execute("PRAGMA table_info(Services)")]
+    if "DurationMinutes" not in columns:
+        conn.execute("ALTER TABLE Services ADD COLUMN DurationMinutes INTEGER NOT NULL DEFAULT 60")
+        conn.executemany("UPDATE Services SET DurationMinutes = ? WHERE Title = ?",
+                         [(minutes, title) for title, minutes in DURATIONS.items()])
+    for order_id, phone in conn.execute("SELECT OrderID, ClientPhone FROM Orders").fetchall():
+        fixed = normalize_phone(phone)
+        if fixed and fixed != phone:
+            conn.execute("UPDATE Orders SET ClientPhone = ? WHERE OrderID = ?", (fixed, order_id))
     if conn.execute("SELECT COUNT(*) FROM Categories").fetchone()[0] == 0:
         conn.executemany("INSERT INTO Categories(CategoryName) VALUES (?)",
                          [("Стрижки",), ("Борода",), ("Уход",)])
@@ -138,8 +186,8 @@ def init_sqlite():
             (3, "Укладка", "Профессиональная укладка с текстурирующими средствами.", 800, "res/service5.webp"),
             (3, "Уход за кожей лица", "Очищение, маска, увлажнение.", 1500, "res/service6.webp"),
         ]
-        conn.executemany("""INSERT INTO Services(CategoryID,Title,Description,Price,ImageURL)
-                            VALUES (?,?,?,?,?)""", services)
+        conn.executemany("""INSERT INTO Services(CategoryID,Title,Description,Price,ImageURL,DurationMinutes)
+                            VALUES (?,?,?,?,?,?)""", [(*row, DURATIONS[row[1]]) for row in services])
     if conn.execute("SELECT COUNT(*) FROM Statuses").fetchone()[0] == 0:
         conn.executemany("INSERT INTO Statuses(StatusName,StatusCode) VALUES (?,?)",
                          [("Новая", "new"), ("Подтверждена", "confirmed"),
@@ -147,11 +195,11 @@ def init_sqlite():
     if conn.execute("SELECT COUNT(*) FROM Orders").fetchone()[0] == 0:
         now = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
         demo_orders = [
-            (1, 1, "Тестовый клиент 1", "+79990000001", "2026-12-20 12:00:00", "Тестовая заявка", now),
-            (2, 2, "Тестовый клиент 2", "+79990000002", "2026-12-21 13:30:00", "", now),
-            (3, 3, "Тестовый клиент 3", "+79990000003", "2026-12-22 15:00:00", "Подровнять контур", now),
-            (4, 4, "Тестовый клиент 4", "+79990000004", "2026-12-23 16:00:00", "Пример отменённой записи", now),
-            (5, 1, "Тестовый клиент 5", "+79990000005", "2026-12-24 11:00:00", "", now),
+            (1, 1, "Алексей", "+79990000001", "2026-12-20 12:00:00", "Тестовая заявка", now),
+            (2, 2, "Дмитрий", "+79990000002", "2026-12-21 13:30:00", "", now),
+            (3, 3, "Сергей", "+79990000003", "2026-12-22 15:00:00", "Подровнять контур", now),
+            (4, 4, "Михаил", "+79990000004", "2026-12-23 16:00:00", "Пример отменённой записи", now),
+            (5, 1, "Андрей", "+79990000005", "2026-12-24 11:00:00", "", now),
         ]
         conn.executemany("""INSERT INTO Orders(ServiceID, StatusID, ClientName, ClientPhone, OrderDate, Comment, CreatedAt)
                             VALUES (?,?,?,?,?,?,?)""", demo_orders)
@@ -162,7 +210,7 @@ def init_sqlite():
 def check_database():
     """Проверка подключения при старте: понятная ошибка вместо падения на первом запросе."""
     try:
-        execute("SELECT COUNT(*) AS n FROM Services", fetch=True)
+        execute("SELECT COUNT(DurationMinutes) AS n FROM Services", fetch=True)
         return True, ""
     except Exception as exc:  # noqa: BLE001
         hint = ""
@@ -173,6 +221,118 @@ def check_database():
             except ImportError:
                 pass
         return False, f"{exc}{hint}"
+
+
+# ---------------------------------------------------------------- расписание
+def db_time(moment):
+    return moment if DB_TYPE == "mssql" else moment.strftime("%Y-%m-%d %H:%M:%S")
+
+
+def parse_time(value):
+    return datetime.fromisoformat(iso_date(value))
+
+
+def busy_intervals(day, exclude_id=None):
+    """Занятые промежутки за день. Отменённые заявки время не занимают."""
+    start = datetime.combine(day, datetime.min.time())
+    rows = execute("""SELECT o.OrderID, o.OrderDate, s.DurationMinutes
+                      FROM Orders o
+                      JOIN Services s ON s.ServiceID=o.ServiceID
+                      JOIN Statuses st ON st.StatusID=o.StatusID
+                      WHERE st.StatusCode <> 'canceled' AND o.OrderDate >= ? AND o.OrderDate < ?""",
+                   (db_time(start), db_time(start + timedelta(days=1))), fetch=True)
+    result = []
+    for row in rows:
+        if row["OrderID"] != exclude_id:
+            begin = parse_time(row["OrderDate"])
+            result.append((begin, begin + timedelta(minutes=row["DurationMinutes"])))
+    return result
+
+
+def overlaps(start, duration, intervals):
+    end = start + timedelta(minutes=duration)
+    return any(start < busy_end and busy_start < end for busy_start, busy_end in intervals)
+
+
+def fits_schedule(start, duration):
+    minutes = start.hour * 60 + start.minute
+    return (minutes % SLOT_STEP == 0 and minutes >= OPEN_HOUR * 60
+            and minutes + duration <= CLOSE_HOUR * 60)
+
+
+def free_slots(day, duration, exclude_id=None, include_past=False):
+    intervals = busy_intervals(day, exclude_id)
+    now = datetime.now()
+    slots = []
+    for minutes in range(OPEN_HOUR * 60, CLOSE_HOUR * 60, SLOT_STEP):
+        start = datetime.combine(day, datetime.min.time()) + timedelta(minutes=minutes)
+        if (include_past or start > now) and fits_schedule(start, duration) \
+                and not overlaps(start, duration, intervals):
+            slots.append(start.strftime("%H:%M"))
+    return slots
+
+
+def find_service(service_id):
+    return execute("SELECT ServiceID, Title, Price, DurationMinutes FROM Services WHERE ServiceID = ?",
+                   (service_id,), fetch=True, one=True)
+
+
+def read_order_form(data):
+    """Проверяет поля заявки. Возвращает (значения, None) или (None, ответ с ошибкой)."""
+    def fail(message, code=400):
+        return None, (jsonify({"error": message}), code)
+
+    name = " ".join(unicodedata.normalize("NFC", str(data.get("name", ""))).split())
+    phone = str(data.get("phone", "")).strip()
+    order_date = str(data.get("date", "")).strip()
+    order_time = str(data.get("time", "")).strip()
+    comment = str(data.get("comment", "")).replace("\r\n", "\n").strip()
+    try:
+        service_id = int(data.get("service_id"))
+    except (TypeError, ValueError):
+        return fail("Выберите услугу")
+    if not name or not phone or not order_date or not order_time:
+        return fail("Заполните все обязательные поля")
+    if not (2 <= db_length(name) <= NAME_MAX and NAME_RE.match(name)):
+        return fail("Имя может содержать только буквы (от 2 до 100 символов)")
+    phone = normalize_phone(phone)
+    if not phone:
+        return fail("Проверьте номер телефона")
+    if db_length(comment) > COMMENT_MAX:
+        return fail("Комментарий не длиннее 500 символов")
+    try:
+        start = datetime.strptime(order_date + " " + order_time, "%Y-%m-%d %H:%M")
+    except ValueError:
+        return fail("Некорректная дата или время")
+    service = find_service(service_id)
+    if not service:
+        return fail("Выбранная услуга не найдена", 404)
+    return {"service": service, "name": name, "phone": phone, "start": start, "comment": comment}, None
+
+
+def insert_order(form):
+    values = (form["service"]["ServiceID"], form["name"], form["phone"],
+              db_time(form["start"]), form["comment"])
+    conn = connect_db()
+    try:
+        cur = conn.cursor()
+        if DB_TYPE == "mssql":
+            # CreatedAt заполняется значением по умолчанию GETDATE()
+            cur.execute("""INSERT INTO Orders(ServiceID, StatusID, ClientName, ClientPhone, OrderDate, Comment)
+                           OUTPUT INSERTED.OrderID VALUES (?, 1, ?, ?, ?, ?)""", values)
+            order_id = cur.fetchone()[0]
+        else:
+            cur.execute("""INSERT INTO Orders(ServiceID, StatusID, ClientName, ClientPhone, OrderDate, Comment, CreatedAt)
+                           VALUES (?, 1, ?, ?, ?, ?, ?)""",
+                        (*values, datetime.now().strftime("%Y-%m-%d %H:%M:%S")))
+            order_id = cur.lastrowid
+        conn.commit()
+        return order_id
+    finally:
+        conn.close()
+
+
+TIME_TAKEN = "Это время уже занято, выберите другое"
 
 
 # ------------------------------------------------------------------ защита
@@ -232,7 +392,7 @@ def get_categories():
 def get_services():
     category = request.args.get("category", "all")
     sql = """SELECT s.ServiceID, s.CategoryID, c.CategoryName, s.Title,
-                    s.Description, s.Price, s.ImageURL
+                    s.Description, s.Price, s.ImageURL, s.DurationMinutes
              FROM Services s JOIN Categories c ON c.CategoryID=s.CategoryID"""
     params = ()
     if category != "all":
@@ -250,47 +410,47 @@ def get_statuses():
     return jsonify(execute("SELECT StatusID, StatusName, StatusCode FROM Statuses ORDER BY StatusID", fetch=True))
 
 
+@app.get("/api/slots")
+def get_slots():
+    """Свободное время на дату. Администратору (edit=1) доступны прошедшие даты и правка своей заявки."""
+    try:
+        day = date.fromisoformat(request.args.get("date", ""))
+        service_id = int(request.args.get("service_id", ""))
+        exclude = request.args.get("exclude")
+        exclude = int(exclude) if exclude else None
+    except ValueError:
+        return jsonify({"error": "Некорректный запрос"}), 400
+    service = find_service(service_id)
+    if not service:
+        return jsonify({"error": "Выбранная услуга не найдена"}), 404
+    editing = bool(session.get("admin")) and request.args.get("edit") == "1"
+    if not editing:
+        exclude = None
+        if not date.today() <= day <= date.today() + timedelta(days=BOOKING_DAYS):
+            return jsonify({"slots": []})
+    return jsonify({"slots": free_slots(day, service["DurationMinutes"], exclude, include_past=editing)})
+
+
 @app.post("/api/orders")
 def create_order():
-    data = request.get_json(silent=True) or {}
-    name = str(data.get("name", "")).strip()
-    phone = str(data.get("phone", "")).strip()
-    order_date = str(data.get("date", "")).strip()
-    order_time = str(data.get("time", "")).strip()
-    comment = str(data.get("comment", "")).strip()
-
-    try:
-        service_id = int(data.get("service_id"))
-    except (TypeError, ValueError):
-        return jsonify({"error": "Выберите услугу"}), 400
-    if not name or not phone or not order_date or not order_time:
-        return jsonify({"error": "Заполните все обязательные поля"}), 400
-    if not NAME_RE.match(name):
-        return jsonify({"error": "Имя может содержать только буквы (от 2 символов)"}), 400
-    digits = "".join(ch for ch in phone if ch.isdigit())
-    if not PHONE_RE.match(phone) or not 10 <= len(digits) <= 15:
-        return jsonify({"error": "Проверьте номер телефона, например +7 (999) 123-45-67"}), 400
-    if len(comment) > 500:
-        return jsonify({"error": "Комментарий не длиннее 500 символов"}), 400
-    try:
-        chosen = datetime.strptime(order_date + " " + order_time, "%Y-%m-%d %H:%M")
-    except ValueError:
-        return jsonify({"error": "Некорректная дата или время"}), 400
-    if chosen <= datetime.now():
+    form, error = read_order_form(request.get_json(silent=True) or {})
+    if error:
+        return error
+    start, service = form["start"], form["service"]
+    if start <= datetime.now():
         return jsonify({"error": "Нельзя записаться на прошедшее время"}), 400
-    if not execute("SELECT ServiceID FROM Services WHERE ServiceID = ?", (service_id,), fetch=True, one=True):
-        return jsonify({"error": "Выбранная услуга не найдена"}), 404
-
-    if DB_TYPE == "mssql":
-        # CreatedAt заполняется значением по умолчанию GETDATE()
-        execute("""INSERT INTO Orders(ServiceID, StatusID, ClientName, ClientPhone, OrderDate, Comment)
-                   VALUES (?, 1, ?, ?, ?, ?)""", (service_id, name, phone, chosen, comment))
-    else:
-        execute("""INSERT INTO Orders(ServiceID, StatusID, ClientName, ClientPhone, OrderDate, Comment, CreatedAt)
-                   VALUES (?, 1, ?, ?, ?, ?, ?)""",
-                (service_id, name, phone, chosen.strftime("%Y-%m-%d %H:%M:%S"), comment,
-                 datetime.now().strftime("%Y-%m-%d %H:%M:%S")))
-    return jsonify({"message": "Заявка успешно отправлена"}), 201
+    if start.date() > date.today() + timedelta(days=BOOKING_DAYS):
+        return jsonify({"error": f"Запись открыта на {BOOKING_DAYS} дней вперёд"}), 400
+    if not fits_schedule(start, service["DurationMinutes"]):
+        return jsonify({"error": f"Мы работаем с {OPEN_HOUR}:00 до {CLOSE_HOUR}:00, выберите время из списка"}), 400
+    with booking_lock:
+        if overlaps(start, service["DurationMinutes"], busy_intervals(start.date())):
+            return jsonify({"error": TIME_TAKEN}), 409
+        order_id = insert_order(form)
+    return jsonify({"message": "Заявка принята", "order": {
+        "id": order_id, "service": service["Title"], "price": service["Price"],
+        "duration": service["DurationMinutes"], "date": start.strftime("%Y-%m-%d"),
+        "time": start.strftime("%H:%M"), "name": form["name"], "phone": form["phone"]}}), 201
 
 
 @app.post("/api/login")
@@ -316,7 +476,7 @@ def logout():
 @admin_required
 def get_orders():
     sql = """SELECT o.OrderID, o.ClientName, o.ClientPhone, o.OrderDate,
-                    o.Comment, o.CreatedAt, s.Title AS ServiceTitle,
+                    o.Comment, o.CreatedAt, o.ServiceID, s.Title AS ServiceTitle, s.DurationMinutes,
                     st.StatusName, st.StatusCode
              FROM Orders o
              JOIN Services s ON s.ServiceID=o.ServiceID
@@ -333,18 +493,66 @@ def order_exists(order_id):
     return execute("SELECT OrderID FROM Orders WHERE OrderID = ?", (order_id,), fetch=True, one=True)
 
 
+def find_order(order_id):
+    return execute("""SELECT o.OrderID, o.ServiceID, o.OrderDate, s.DurationMinutes, st.StatusCode
+                      FROM Orders o
+                      JOIN Services s ON s.ServiceID=o.ServiceID
+                      JOIN Statuses st ON st.StatusID=o.StatusID
+                      WHERE o.OrderID = ?""", (order_id,), fetch=True, one=True)
+
+
+def find_status(code):
+    return execute("SELECT StatusID FROM Statuses WHERE StatusCode = ?", (str(code),), fetch=True, one=True)
+
+
 @app.patch("/api/orders/<int:order_id>/status")
 @admin_required
 def update_status(order_id):
-    data = request.get_json(silent=True) or {}
-    code = str(data.get("status", ""))
-    status = execute("SELECT StatusID FROM Statuses WHERE StatusCode = ?", (code,), fetch=True, one=True)
+    code = str((request.get_json(silent=True) or {}).get("status", ""))
+    status = find_status(code)
     if not status:
         return jsonify({"error": "Неизвестный статус"}), 400
-    if not order_exists(order_id):
-        return jsonify({"error": "Заявка не найдена"}), 404
-    execute("UPDATE Orders SET StatusID = ? WHERE OrderID = ?", (status["StatusID"], order_id))
+    with booking_lock:
+        order = find_order(order_id)
+        if not order:
+            return jsonify({"error": "Заявка не найдена"}), 404
+        # отменённую заявку можно вернуть, только если её время никто не занял
+        if order["StatusCode"] == "canceled" and code != "canceled":
+            start = parse_time(order["OrderDate"])
+            if overlaps(start, order["DurationMinutes"], busy_intervals(start.date(), order_id)):
+                return jsonify({"error": "Это время уже занято другой заявкой. Измените дату или время."}), 409
+        execute("UPDATE Orders SET StatusID = ? WHERE OrderID = ?", (status["StatusID"], order_id))
     return jsonify({"message": "Статус обновлён"})
+
+
+@app.put("/api/orders/<int:order_id>")
+@admin_required
+def update_order(order_id):
+    data = request.get_json(silent=True) or {}
+    form, error = read_order_form(data)
+    if error:
+        return error
+    code = str(data.get("status", ""))
+    status = find_status(code)
+    if not status:
+        return jsonify({"error": "Неизвестный статус"}), 400
+    start, service = form["start"], form["service"]
+    with booking_lock:
+        order = find_order(order_id)
+        if not order:
+            return jsonify({"error": "Заявка не найдена"}), 404
+        moved = start != parse_time(order["OrderDate"]) or service["ServiceID"] != order["ServiceID"]
+        restored = order["StatusCode"] == "canceled" and code != "canceled"
+        if moved and not fits_schedule(start, service["DurationMinutes"]):
+            return jsonify({"error": f"Услуга должна уложиться в часы работы {OPEN_HOUR}:00–{CLOSE_HOUR}:00"}), 400
+        if code != "canceled" and (moved or restored) and \
+                overlaps(start, service["DurationMinutes"], busy_intervals(start.date(), order_id)):
+            return jsonify({"error": TIME_TAKEN}), 409
+        execute("""UPDATE Orders SET ServiceID = ?, StatusID = ?, ClientName = ?, ClientPhone = ?,
+                          OrderDate = ?, Comment = ? WHERE OrderID = ?""",
+                (service["ServiceID"], status["StatusID"], form["name"], form["phone"],
+                 db_time(start), form["comment"], order_id))
+    return jsonify({"message": "Заявка изменена"})
 
 
 @app.delete("/api/orders/<int:order_id>")
@@ -375,6 +583,7 @@ if __name__ == "__main__":
     if not ok:
         print(f"\n[ОШИБКА] Не удалось подключиться к базе данных ({DB_TYPE}):\n{error}\n")
         print("Проверьте .env: DB_TYPE, MSSQL_CONNECTION_STRING; а также что database.sql выполнен в SSMS.")
+        print("После обновления проекта database.sql нужно выполнить заново (появился столбец DurationMinutes).")
         sys.exit(1)
     if ADMIN_PASSWORD == DEFAULT_PASSWORD or app.secret_key == DEFAULT_SECRET:
         print("[Внимание] Используются пароль/секрет по умолчанию. Для публикации смените их в .env.")

@@ -351,3 +351,193 @@ textarea.invalid { border-color: #c62828; }
     .toast_box { left: 16px; right: 16px; }
     .toast { max-width: none; }
 }
+
+/* ---------- форма записи ---------- */
+#bookingForm {
+    width: min(400px, 100%);
+}
+#bookingForm .form_group input,
+#bookingForm .form_group select,
+#bookingForm .form_comment textarea,
+#bookingForm .btn {
+    box-sizing: border-box;
+    width: 100%;
+}
+#bookingForm .btn { margin-bottom: 40px; }
+
+.form_note,
+.optional,
+.counter,
+.slots_hint {
+    color: gray;
+}
+.form_note { margin: 0 0 24px; font-size: 13px; }
+.optional { text-transform: none; letter-spacing: normal; }
+.counter { align-self: flex-end; margin-top: 4px; font-size: 12px; }
+.req { color: #c62828; }
+
+.field_label {
+    font-size: 14px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: gray;
+}
+
+/* телефон: страна — код — номер */
+.phone_field {
+    display: grid;
+    grid-template-columns: 128px 64px 1fr;
+    gap: 14px;
+    margin-top: 12px;
+}
+.phone_part { display: flex; flex-direction: column; min-width: 0; }
+.form_group .phone_part small { font-size: 12px; color: gray; }
+.form_group .phone_part input,
+.form_group .phone_part select {
+    box-sizing: border-box;
+    width: 100%;
+    height: 34px;
+    margin-top: 4px;
+    padding: 0 0 6px;
+    border: none;
+    border-bottom: 1px solid gray;
+    border-radius: 0;
+    background-color: transparent;
+    font-size: 18px;
+}
+.form_group .phone_part input.invalid { border-bottom-color: #c62828; }
+
+/* кнопки свободного времени */
+.slots_hint { margin: 12px 0 0; font-size: 14px; }
+.slots {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
+    gap: 8px;
+}
+.slots:not(:empty) { margin-top: 12px; }
+.form_group .slot {
+    position: relative;
+    cursor: pointer;
+    color: black;
+    letter-spacing: normal;
+}
+#bookingForm .slot input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    opacity: 0;
+}
+.slot span {
+    display: block;
+    padding: 9px 0;
+    border: 1px solid #ccc;
+    text-align: center;
+    font-size: 16px;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+.slot:hover span { border-color: black; }
+.slot input:checked + span { background: black; border-color: black; color: white; }
+.slot input:focus-visible + span { outline: 2px solid black; outline-offset: 2px; }
+
+/* согласие на обработку данных: ошибка под галочкой, а не сбоку от кнопки */
+.form_consent { margin-bottom: 20px; }
+.form_consent .form_checkbox {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin: 0;
+    width: auto;
+    cursor: pointer;
+}
+.form_consent input {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    margin: 2px 0 0;
+    accent-color: gray;
+}
+.form_consent input.invalid { outline: 2px solid #c62828; }
+.form_consent .field_error { display: block; padding-left: 28px; }
+.form_consent .field_error:empty { display: none; }
+
+/* окно «Заявка принята» на весь экран */
+.success_dialog {
+    box-sizing: border-box;
+    width: 100%;
+    height: 100%;
+    max-width: 100%;
+    max-height: 100%;
+    margin: 0;
+    padding: 32px 20px;
+    border: none;
+    background: white;
+    color: black;
+    overflow-y: auto;
+}
+.success_dialog[open] { display: flex; animation: toast-in 0.25s ease; }
+.success_content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: min(400px, 100%);
+    margin: auto;
+    text-align: center;
+}
+.success_mark {
+    display: grid;
+    place-items: center;
+    width: 72px;
+    height: 72px;
+    border: 2px solid gray;
+    border-radius: 50%;
+    font-size: 34px;
+    color: #2e7d32;
+}
+.success_content h2 { margin: 20px 0 8px; font-size: 36px; font-weight: 300; }
+.success_when { margin: 0 0 24px; font-size: 22px; }
+.success_when::first-letter { text-transform: uppercase; }
+.success_content dl {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 10px 20px;
+    width: 100%;
+    margin: 0;
+    padding: 18px 0;
+    border-top: 1px solid #ccc;
+    border-bottom: 1px solid #ccc;
+}
+.success_content dt { color: gray; text-align: left; }
+.success_content dd { margin: 0; text-align: right; overflow-wrap: anywhere; }
+.success_note { font-size: 14px; line-height: 1.6; color: gray; }
+.success_note a { color: black; white-space: nowrap; }
+.success_content .btn {
+    box-sizing: border-box;
+    flex: none;
+    width: 100%;
+    line-height: 40px;
+    font-size: 16px;
+    text-decoration: none;
+}
+.link_button {
+    margin-top: 16px;
+    padding: 0 0 4px;
+    border: none;
+    border-bottom: 1px solid gray;
+    background: none;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+/* окна от 961 до 1300px: боковые отступы по 400px не помещаются */
+@media (min-width: 961px) and (max-width: 1300px) {
+    .booking_section { margin-left: 20px; margin-right: 20px; }
+    .booking_section h1 { align-self: center; width: 400px; margin-left: 0; }
+}
+
+@media (max-width: 480px) {
+    .booking_section { margin-left: 16px; margin-right: 16px; }
+    .booking_section h1 { align-self: center; width: 100%; margin-left: 0; }
+    .phone_field { grid-template-columns: 1fr 2fr; }
+    .phone_country { grid-column: 1 / -1; }
+}
