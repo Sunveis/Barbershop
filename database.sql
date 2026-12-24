@@ -89,9 +89,11 @@ GO
 -- SELECT s.* FROM dbo.Services s WHERE s.CategoryID = 1;
 
 
---INSERT INTO dbo.Services(CategoryID, Title, Description, Price, ImageURL)
---VALUES (1, N'Детская стрижка', N'Для мальчиков до 12 лет.', 1000, N'res/service2.webp');
+INSERT INTO dbo.Services(CategoryID, Title, Description, Price, ImageURL)
+VALUES (1, N'Детская стрижка', N'Для мальчиков до 12 лет.', 1000, N'res/service2.webp');
 
+delete from dbo.Services
+where ServiceID = 8;
 
---select * from dbo.Services;
+select * from dbo.Services;
 
